@@ -1,4 +1,5 @@
 import {startStage,IDS} from './stage.js';
+import {localDb} from './local.js';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement,body=document.body;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
@@ -15,7 +16,10 @@ const hello=()=>{const h=new Date().getHours(),n=meta.name?', '+meta.name:'';
 // the greeting always runs edge to edge
 const tall=()=>innerWidth/innerHeight<1.02;
 const fit=()=>{const e=$('#hello');e.style.fontSize='100px';const r=document.createRange();r.selectNodeContents(e);const w=r.getBoundingClientRect().width||1;e.style.fontSize=Math.min(100*innerWidth*(tall()?.9:.94)/w,innerHeight*(tall()?.115:.2),tall()?innerWidth*.138:1e4)+'px'};
-const setTime=x=>{t=x;root.dataset.t=t;hello();stage?.light(t)};
+// the phone's status bar takes the colour of the screen under it
+const BAR={morning:'#FFB41F',day:'#2FA8F0',evening:'#E5391B',night:'#0C0F36','just-crabs':'#FFB41F','jack-solves':'#FF6B1A','fl-enterprise':'#FFD93B',outclip:'#F7D5C5'};
+const tint=()=>$('meta[name=theme-color]')?.setAttribute('content',BAR[open||t]);
+const setTime=x=>{t=x;root.dataset.t=t;tint();hello();stage?.light(t)};
 
 /* ---------- data helpers ---------- */
 const of=(b,kind)=>(items||[]).filter(i=>i.biz===b&&i.kind===kind&&!i.done).sort((p,q)=>(p.order??0)-(q.order??0));
@@ -29,7 +33,7 @@ let shownStep='',late=false;
 function draw(){
  const n=doneToday();root.style.setProperty('--lift',Math.min(n,5));put($('#wins'),n?`${n} finished today`:'');
  const f=$('#first'),ready=biz&&items;f.hidden=!!open;$('#biz').hidden=!open;$('#nav').hidden=!open;body.classList.toggle('open',!!open);
- if(!ready){put($('.lead',f),loadFail?'Your list couldn’t load.':'');put($('.what',f),loadFail?'Sign in to Claude, then open this again.':'');$('.acts',f).hidden=true;return}
+ if(!ready){put($('.lead',f),loadFail?'Your list couldn’t load.':'');put($('.what',f),loadFail?(OWN?'Check your connection, then open this again.':'Sign in to Claude, then open this again.'):'');$('.acts',f).hidden=true;return}
  const c=choices();if(!c.includes(pick))pick=c[0]||null;
  if(pick){put($('.lead',f),(n?'Next up, ':'Start with ')+B(pick).name);put($('.what',f),next(pick).text);$('.acts',f).hidden=false;$('[data-a=other]',f).hidden=c.length<2}
  else{put($('.lead',f),'That’s everything.');put($('.what',f),'Go enjoy your day, or tap a business to plan more.');$('.acts',f).hidden=true}
@@ -61,7 +65,7 @@ function go(id){if(id===open)return;const was=open;open=id;$('#sheet').close();c
  const nm=$('#name');nm.classList.remove('in');if(id){nm.dataset.b=id;nm.textContent=tall()?NAMES[id]:NAMES[id].replace(' ','\n');void nm.offsetWidth;nm.classList.add('in')}
  const z=$('#biz');z.classList.remove('in');if(id){void z.offsetWidth;z.classList.add('in')}
  const nav=$('#nav');nav.dataset.b=id||'';nav.innerHTML=`<button type="button" data-go="" aria-label="Home">${sunIcon}</button>`+IDS.map(i=>`<button type="button" data-go="${i}"${i===id?' aria-current="true"':''}>${NAMES[i].replace(' Enterprise','')}</button>`).join('');
- stage?.view(id);draw()}
+ stage?.view(id);tint();draw()}
 const route=()=>{const h=location.hash.slice(1);go(IDS.includes(h)?h:null)};
 const show=id=>{const h=id||'home';if(location.hash.slice(1)===h)route();else location.hash=h};
 addEventListener('hashchange',route);
@@ -107,4 +111,5 @@ const ready=()=>{if(biz&&items){loadFail=false;clearTimeout(slow);draw()}};
 const gotB=s=>{if(blank(s))return;biz=read(s);ready()},gotI=s=>{if(blank(s))return;items=read(s);ready()},gotM=s=>{const m=read(s).find(x=>x.id==='me');if(m){meta=m;hello();if(biz&&items)draw()}};
 const reload=async()=>{try{gotB(await db.collection('businesses').get());gotI(await db.collection('items').get())}catch(e){console.error(e)}};
 const fail=()=>{if(!biz||!items){loadFail=true;draw()}},slow=setTimeout(fail,10000);
-(async()=>{if(!window.claude?.use)return fail();db=await claude.use('db');if(!db)return fail();db.collection('meta').onSnapshot(gotM,()=>{});db.collection('businesses').onSnapshot(gotB,fail);db.collection('items').onSnapshot(gotI,fail)})();
+const OWN=document.documentElement.hasAttribute('data-own');   // the GitHub copy
+(async()=>{if(OWN)try{db=await localDb()}catch(e){console.error(e);return fail()}else{if(!window.claude?.use)return fail();db=await claude.use('db')}if(!db)return fail();db.collection('meta').onSnapshot(gotM,()=>{});db.collection('businesses').onSnapshot(gotB,fail);db.collection('items').onSnapshot(gotI,fail)})();
