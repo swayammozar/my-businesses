@@ -15,6 +15,8 @@ let db=null,biz=null,items=null,meta={},open=null,pick=null,loadFail=false,stage
 const TIMES=['morning','day','evening','night'];
 const clockTime=()=>{const h=new Date().getHours();return h>=5&&h<11?'morning':h>=11&&h<16?'day':h>=16&&h<19?'evening':'night'};
 let t=clockTime(),peek=false;
+// On an iPhone's home screen the window is reported shorter than the glass by exactly the status bar, which left a strip at the bottom.
+const full=()=>{const gap=screen.height-innerHeight;navigator.standalone&&innerHeight>innerWidth&&gap>0&&gap<75?root.style.setProperty('--H',screen.height+'px'):root.style.removeProperty('--H')};full();
 const hello=()=>{const h=new Date().getHours(),n=meta.name?', '+meta.name:'';
  const g=peek?{morning:'Good morning',day:'Good afternoon',evening:'Good evening',night:'Good night'}[t]:h<5?'Still up':h<11?'Good morning':h<16?'Good afternoon':h<22?'Good evening':'Still up';
  $('#hello').textContent=g+n.replace(', ',tall()?',\n':', ')+(g==='Still up'?'?':'');fit()};
@@ -35,7 +37,10 @@ const choices=()=>{const o=[meta.first,...[...(biz||[])].sort((a,b)=>(a.touched|
 /* ---------- drawing ---------- */
 const put=(el,s)=>{if(el.textContent!==(s||''))el.textContent=s||''};
 let shownStep='',late=false;
-function draw(){
+// tell the 3D scene how much room the words leave it
+function room(){if(!stage)return;const k=open?'focus':'home',a=$(open?'#name':'#hello'),b=$(open?'#biz':'#first');if(b.offsetHeight)stage.room(k,a.offsetTop+a.offsetHeight,b.offsetTop)}
+function draw(){paint();room()}
+function paint(){
  const n=doneToday();root.style.setProperty('--lift',Math.min(n,5));put($('#wins'),n?`${n} finished today`:'');
  const f=$('#first'),ready=biz&&items;f.hidden=!!open;$('#biz').hidden=!open;$('#nav').hidden=!open;body.classList.toggle('open',!!open);
  if(!ready){put($('.lead',f),loadFail?'Your list couldn’t load.':'');put($('.what',f),loadFail?(OWN?'Check your connection, then open this again.':'Sign in to Claude, then open this again.'):'');$('.acts',f).hidden=true;return}
@@ -110,7 +115,7 @@ $$('button',hits).forEach(b=>b.addEventListener('pointerenter',e=>e.pointerType=
 const flat=()=>$$('button',hits).forEach((b,i)=>{b.hidden=false;b.style.cssText=`width:22vw;height:20vh;transform:translate(${4+i*23.5}vw,45vh)`;b.firstChild.style.cssText='opacity:1;scale:1;top:40%'});
 try{stage=startStage($('#cv'),{onReady:keepAll,onFrame(r){rects=r;if(open)return;for(const b of hits.children){const q=r[b.dataset.go];if(!q)continue;b.hidden=false;b.style.width=q.w+'px';b.style.height=q.h+'px';b.style.transform=`translate(${q.x-q.w/2}px,${q.y-q.h}px)`}}})}catch(e){console.error(e);flat()}
 setTime(t);setInterval(()=>{if(!peek){if(clockTime()!==t)setTime(clockTime());else hello()}},60000);
-draw();route();addEventListener('resize',hello);document.fonts?.ready.then(fit);document.fonts?.load('400 100px "Bagel Fat One"').then(fit).catch(()=>{});
+draw();route();addEventListener('resize',()=>{full();hello();draw()});document.fonts?.ready.then(()=>{fit();draw()});document.fonts?.load('400 100px "Bagel Fat One"').then(()=>{fit();draw()}).catch(()=>{});
 const read=s=>s.docs.map(d=>({...d.data(),id:d.id})),blank=s=>s.metadata?.fromCache&&!s.docs.length;
 const ready=()=>{if(biz&&items){loadFail=false;clearTimeout(slow);draw()}};
 const gotB=s=>{if(blank(s))return;biz=read(s);ready()},gotI=s=>{if(blank(s))return;items=read(s);ready()},gotM=s=>{const m=read(s).find(x=>x.id==='me');if(m){meta=m;hello();if(biz&&items)draw()}};

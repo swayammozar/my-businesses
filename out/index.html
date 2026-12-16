@@ -8,8 +8,8 @@
 [data-t=day]{--s1:#2FA8F0;--s2:#B4E6FA;--sun:#FFD93B;--h1:#FFC531;--h2:#FF8A1A;--ink:#fff;--on:#141845}
 [data-t=evening]{--s1:#E5391B;--s2:#FFB02E;--sun:#FFE79A;--h1:#A81E12;--h2:#5E0D10;--ink:#FFF2CF;--go:#FFB41F;--got:#3A0705}
 [data-t=night]{--s1:#0C0F36;--s2:#3A3FA6;--sun:#FFF0C2;--h1:#232A86;--h2:#131650;--ink:#FFF0C2;--go:#FFD93B;--got:#131650}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;overflow:hidden;position:fixed;inset:0;font:500 17px/1.45 "Rethink Sans",system-ui,sans-serif;color:var(--ink);background:var(--s1);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+*{box-sizing:border-box;min-width:0}html,body{height:var(--H,100%)}
+body{margin:0;overflow:hidden;position:fixed;inset:0 0 auto;font:500 17px/1.45 "Rethink Sans",system-ui,sans-serif;color:var(--ink);background:var(--s1);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
 p,h1,h2,h3,ul{margin:0;padding:0}ul{list-style:none}button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}[hidden]{display:none!important}
 :focus-visible{outline:3px solid currentColor;outline-offset:3px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
@@ -58,11 +58,11 @@ p,h1,h2,h3,ul{margin:0;padding:0}ul{list-style:none}button,input{font:inherit;co
 #nav{position:absolute;left:4.2vw;bottom:max(22px,env(safe-area-inset-bottom));display:flex;gap:2px;background:#fff;color:#141845;border-radius:18px;padding:6px;box-shadow:0 5px 0 #0002;max-width:calc(100vw - 20px)}
 #nav button{border:0;background:none;min-height:44px;padding:0 17px;border-radius:13px;font-weight:700;font-size:16px;white-space:nowrap}#nav [aria-current]{background:var(--go);color:var(--got)}#nav svg{width:26px;height:26px;display:block}
 
-dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(520px,100vw);max-width:none;height:100%;max-height:none;border:0;padding:0;background:#fff;color:#171412;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-dialog[open]{animation:slide .42s cubic-bezier(.2,1,.3,1)}@keyframes slide{from{transform:translateX(100%)}}dialog::backdrop{background:#0a061860}
-.pad{padding:30px 32px 60px}dialog h2{font:var(--w,400) calc(46px*var(--k,1))/1 var(--f),sans-serif;color:var(--go);padding-right:50px}dialog[data-b=outclip] h2{text-transform:lowercase;letter-spacing:-.05em}dialog[data-b=fl-enterprise] h2{text-transform:uppercase}
+dialog{position:fixed;inset:0 0 auto auto;margin:0;width:min(520px,100vw);max-width:none;height:var(--H,100%);max-height:none;border:0;padding:0;background:#fff;color:#171412;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+dialog[open]{animation:slide .42s cubic-bezier(.2,1,.3,1)}@keyframes slide{from{transform:translateX(100%)}}dialog::backdrop{height:var(--H,100%);background:#0a061860}
+.pad{padding:max(30px,calc(env(safe-area-inset-top) + 16px)) max(22px,min(32px,6vw)) calc(60px + env(safe-area-inset-bottom));outline:0;position:relative}dialog h2{font:var(--w,400) calc(min(46px,10.6vw)*var(--k,1))/1 var(--f),sans-serif;color:var(--go);padding-right:50px}dialog[data-b=outclip] h2{text-transform:lowercase;letter-spacing:-.05em}dialog[data-b=fl-enterprise] h2{text-transform:uppercase}
 dialog h3{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:38px}.now{font-size:18px;margin-top:14px}
-.x,.i{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:50%;padding:0}.x{position:absolute;right:20px;top:20px;background:#f1edea}svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.x svg,.i svg{width:22px;height:22px}.i:hover{background:#f1edea}
+.x,.i{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:50%;padding:0}.x{position:absolute;right:20px;top:max(20px,calc(env(safe-area-inset-top) + 10px));background:#f1edea}svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.x svg,.i svg{width:22px;height:22px}.i:hover{background:#f1edea}
 .now:empty::before{content:"Write what’s happening here";color:#6b635d}
 .links{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}.links a{color:inherit;font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px;text-decoration-thickness:2px}
 li{display:flex;align-items:flex-start;padding:5px 0}li .t{flex:1;padding:9px 6px;overflow-wrap:anywhere}li .tick{width:26px;height:26px;margin:9px 8px 0 0;border:2.5px solid;border-radius:9px;background:none;flex:none;padding:0;position:relative}li .tick::after{content:"";position:absolute;inset:-9px}li .tick:hover{background:var(--go)}
@@ -98,7 +98,7 @@ details{margin-top:34px}summary{font-weight:700;cursor:pointer;min-height:44px}
 </main>
 <nav id="nav" aria-label="Businesses" hidden></nav>
 <p id="wins"></p>
-<dialog id="sheet"><div class="pad"><button class="x" type="button" data-a="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<dialog id="sheet"><div class="pad" tabindex="-1" autofocus><button class="x" type="button" data-a="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <h2></h2><p class="ed now" data-field="now" contenteditable="plaintext-only" role="textbox" aria-label="What is happening now"></p><p class="links"></p>
  <h3>Things I want to change</h3><ul data-l="change"></ul><form data-kind="change"><input id="add-change" autocomplete="off" maxlength="400" placeholder="Add a change" aria-label="Add a change"><button class="b go" type="submit">Add</button></form><div class="copy"><button class="b" type="button" data-a="copy">Copy list for Claude</button></div>
  <h3>Coming up</h3><ul data-l="step"></ul><form data-kind="step"><input id="add-step" autocomplete="off" maxlength="400" placeholder="Add a step" aria-label="Add a step"><button class="b go" type="submit">Add</button></form>

@@ -131,7 +131,7 @@ class Snip{
 const SEAT={ // [x, y of the base, size]
  wide:{home:{outclip:[-.345,-.2,1.06],'just-crabs':[-.135,-.268,6.1],'jack-solves':[.095,-.2,1.36],'fl-enterprise':[.315,-.262,2.05]},
   focus:{outclip:[.2,-.425,1.78],'just-crabs':[.215,-.345,10.4],'jack-solves':[.22,-.4,1.38],'fl-enterprise':[.225,-.445,3.95]}},
- tall:{home:{outclip:[-.225,.03,.6],'just-crabs':[-.21,-.205,3.5],'jack-solves':[.2,.022,.7],'fl-enterprise':[.235,-.205,.98]},
+ tall:{home:{outclip:[-.225,.03,.6],'just-crabs':[-.21,-.205,3.5],'jack-solves':[.215,.022,.7],'fl-enterprise':[.225,-.205,.98]},
   focus:{outclip:[.02,-.055,.88],'just-crabs':[0,-.07,5.6],'jack-solves':[0,-.06,.73],'fl-enterprise':[.0,-.06,1.95]}}};
 
 export function startStage(cv,{onFrame,onReady}){
@@ -147,9 +147,15 @@ export function startStage(cv,{onFrame,onReady}){
  const size=()=>{W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;u=VH/H;VW=W*u;R.setPixelRatio(min(devicePixelRatio||1,small?1.8:1.75));R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()};size();new ResizeObserver(size).observe(cv);
  addEventListener('pointermove',e=>{aim.x=e.clientX/W*2-1;aim.y=1-e.clientY/H*2},{passive:true});
  const wide=()=>W/H>1.02;
- // tall screens: objects share whatever height the greeting and the text leave over
- const seat=o=>{if(!wide()){const p=SEAT.tall;if(!view){const a=.06+min(W*.27,H*.22)/H,k=((H-178)/H-a)/.605,[x,y,s]=p.home[o.id];return[x,.5-(a+(.5-y-.184)*k),s*min(clamp(VW/4.7,.7,1.5),k),1]}
-   if(view===o.id){const b=(H-(H<681?274:341))/H,[x,y,s]=p.focus[o.id];return[x,.53-b+(y+.06),s*min(clamp(VW/4.7,.7,1.5),max(.4,(b-.13)/.466)),1]}}
+ // Tall screens: the page says how much room is really free between the lettering and the text (space, in pixels).
+ // At home that room becomes two equal rows, each with its own space for the name tags, so nothing can sit under a tag.
+ const space={home:null,focus:null},TAG=40,GAP=14;
+ // widest each may be, and how much of its row it fills, allowing for the parts that stick out (Jack's crank and lid, the blades)
+ const WIDE={outclip:.385,'jack-solves':.35,'just-crabs':.43,'fl-enterprise':.3},FILL={outclip:.88,'jack-solves':.84,'just-crabs':.96,'fl-enterprise':.93};
+ const tallHome=o=>{const[a,b]=space.home||[H*.2,H*.78],row=(b-a)/2,low=o.id==='just-crabs'||o.id==='fl-enterprise',base=a+row*(low?2:1)-TAG,[x]=SEAT.tall.home[o.id];
+  return[x,.5-base/H,min((row-TAG-GAP)*FILL[o.id]*u/o.h,WIDE[o.id]*VW/o.w),1]};
+ const seat=o=>{if(!wide()){if(!view)return tallHome(o);
+   if(view===o.id){const[a,b]=space.focus||[H*.13,H*.59],[x,,s]=SEAT.tall.focus[o.id];return[x,.5-(b-22)/H,s*min(clamp(VW/4.7,.7,1.5),max(.35,(b-a-22)/H/.44)),1]}}
   const S=SEAT[wide()?'wide':'tall'];if(!view){const[x,y,s]=S.home[o.id];return[x,y,s*(wide()?clamp(VW/17.2,.62,1.12):clamp(VW/4.7,.8,1.5)),1]}
   if(view===o.id){const[x,y,s]=S.focus[o.id];return[x,y,s*(wide()?clamp(VW/15.5,.66,1.06):clamp(VW/4.7,.8,1.35)),1]}
   const d=IDS.indexOf(o.id)-IDS.indexOf(view);return[(d<0?-1:1)*1.05,S.home[o.id][1],S.focus[o.id][2]*.7,0]};
@@ -172,6 +178,7 @@ export function startStage(cv,{onFrame,onReady}){
  return{view(id){if(id===view)return;const was=view;view=id;if(id&&was){const o=O[id],d=IDS.indexOf(id)-IDS.indexOf(was);o.x=d<0?-1.05:1.05}
    if(was)O[was].live&&O[was].focus(false);if(id&&O[id].live)O[id].focus(true);else if(id){const t=setInterval(()=>{if(view!==id)clearInterval(t);else if(O[id].live){clearInterval(t);O[id].focus(true)}},120)}},
   pick(id){if(pick===id)return;pick=id;O[id]?.live&&!view&&O[id].hover()},hover(id){O[id].live&&O[id].hover()},cheer(id){O[id].live&&O[id].cheer()},
-  homeOf(id){const S=SEAT[wide()?'wide':'tall'].home[id];return{x:W/2+S[0]*W,y:H/2-S[1]*H-H*.15}},
+  room(k,a,b){if(b-a>60)space[k]=[a,b]},
+  homeOf(id){if(!wide()){const[x,y]=tallHome(O[id]);return{x:W/2+x*W,y:H/2-y*H-H*.08}}const S=SEAT[wide()?'wide':'tall'].home[id];return{x:W/2+S[0]*W,y:H/2-S[1]*H-H*.15}},
   light(t){const n={morning:['#ffe6c4',1.8,.86],day:['#fff4ea',1.7,.92],evening:['#ffc78f',1.9,.74],night:['#c9d4ff',1.5,.56]}[t];key.color.set(n[0]);key.intensity=n[1];scene.environmentIntensity=n[2]}};
 }
