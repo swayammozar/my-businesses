@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>My businesses</title>
+<meta name="claude:search" content="A playful 3D morning screen for running several businesses. Four toy-like objects, a tub of crab, a jack-in-the-box, a phone and a pair of scissors, stand in front of a rising sun, with a greeting and one thing to start on. Touching an object opens that business full screen, where a person ticks off steps and collects changes they want. Also called a founder board or to-do world.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bagel+Fat+One&family=Modak&family=Poppins:wght@700&family=Rethink+Sans:wght@500;600;700;800&family=Shrikhand&display=swap">
+<style>:root{color-scheme:light;--s1:#FFB41F;--s2:#FFE08A;--sun:#FF4F23;--h1:#F58A1C;--h2:#D93A16;--ink:#2A0E3A;--on:#fff;--go:#141845;--got:#fff}
+[data-t=day]{--s1:#2FA8F0;--s2:#B4E6FA;--sun:#FFD93B;--h1:#FFC531;--h2:#FF8A1A;--ink:#fff;--on:#141845}
+[data-t=evening]{--s1:#E5391B;--s2:#FFB02E;--sun:#FFE79A;--h1:#A81E12;--h2:#5E0D10;--ink:#FFF2CF;--go:#FFB41F;--got:#3A0705}
+[data-t=night]{--s1:#0C0F36;--s2:#3A3FA6;--sun:#FFF0C2;--h1:#232A86;--h2:#131650;--ink:#FFF0C2;--go:#FFD93B;--got:#131650}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;position:fixed;inset:0;font:500 17px/1.45 "Rethink Sans",system-ui,sans-serif;color:var(--ink);background:var(--s1);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+p,h1,h2,h3,ul{margin:0;padding:0}ul{list-style:none}button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}[hidden]{display:none!important}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+#sky,#floods,#cv{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}#cv,#floods{pointer-events:none}
+#sky{background:linear-gradient(var(--s1),var(--s2) 78%)}#sky i{position:absolute;display:block}
+#sun{--d:min(80vh,82vw);width:var(--d);height:var(--d);border-radius:50%;background:var(--sun);left:calc(50% - var(--d)/2);top:calc(27% - var(--lift,0)*4.5vh);transition:top 1.6s cubic-bezier(.3,1.4,.5,1),background .8s;animation:rise 1.5s cubic-bezier(.2,1.1,.4,1) backwards}
+@keyframes rise{from{transform:translateY(60vh)}}
+.hill{border-radius:50%;transition:background .8s}.hill.far{width:120vw;height:60vw;top:63%;left:-38vw;background:var(--h1)}.hill.near{width:170vw;height:85vw;top:68.5%;left:-22vw;background:var(--h2)}
+#stars{inset:0;opacity:0;transition:opacity .8s;background-image:radial-gradient(circle,#fff 1.4px,transparent 1.8px),radial-gradient(circle,#FFE9A8 2px,transparent 2.4px),radial-gradient(circle,#fff 1px,transparent 1.4px);background-size:190px 170px,310px 270px,120px 140px;background-position:20px 30px,130px 90px,70px 10px}
+[data-t=night] #stars{opacity:.85}
+
+#hello{position:absolute;left:0;right:0;top:max(4.5vh,env(safe-area-inset-top));text-align:center;font:400 100px/.95 "Bagel Fat One","Rethink Sans",sans-serif;letter-spacing:-.02em;white-space:nowrap;transition:transform .7s,opacity .4s;pointer-events:none}
+.open #hello{transform:translateY(-30vh);opacity:0}
+#hello{paint-order:stroke fill;-webkit-text-stroke:var(--ow,0) var(--oc,transparent)}[data-t=day] #hello{text-shadow:0 .045em 0 #141845}[data-t=evening]{--ow:.13em;--oc:#D9381A}[data-t=night]{--ow:.13em;--oc:#151A52}
+
+/* a business floods the window from where its object stands */
+.flood{position:absolute;inset:0;background:var(--bg);clip-path:circle(0 at var(--x) var(--y));transition:clip-path .85s cubic-bezier(.6,0,.2,1)}
+.flood.on{clip-path:circle(150vmax at var(--x) var(--y))}.flood::after{content:"";position:absolute;left:-10vw;width:150vw;top:77%;height:75vw;border-radius:50%;background:var(--gr)}
+[data-b=just-crabs]{--bg:#FFB41F;--gr:#F79F0A;--ink:#3A0705;--nm:#D7200F;--go:#D7200F;--got:#fff;--f:Modak;--k:1.24;--lh:.82}
+[data-b=jack-solves]{--bg:#FF6B1A;--gr:#F05406;--ink:#141845;--nm:#fff;--go:#2250E0;--got:#fff;--f:Shrikhand;--k:1.04;--sh:.05em .055em 0 #141845}
+[data-b=fl-enterprise]{--bg:radial-gradient(circle at 70% 48%,#FFF3B4,#FFD93B 46%);--gr:#F6C90F;--ink:#111114;--nm:#111114;--go:#111114;--got:#fff;--f:Anton;--k:.98;--lh:1.03}
+[data-b=outclip]{--bg:#F7D5C5;--gr:#E79A7B;--ink:#171412;--nm:#171412;--go:#B4502C;--got:#fff;--f:Poppins;--k:1.12;--w:700}
+.flood[data-b=fl-enterprise]::before{content:"";position:absolute;inset:0;background:radial-gradient(#1111141f 1.3px,transparent 1.5px) 0 0/22px 22px}
+#name{position:absolute;left:4.2vw;top:6.5vh;color:var(--nm);font:var(--w,400) calc(min(10.6vw,19vh)*var(--k,1))/var(--lh,.88) var(--f),sans-serif;letter-spacing:-.015em;text-shadow:var(--sh,none);white-space:pre-line;opacity:0;transform:translateX(-12vw) rotate(-2deg);pointer-events:none}
+#name[data-b=jack-solves]{rotate:-4deg;transform-origin:0 100%}#name[data-b=fl-enterprise]{text-transform:uppercase;letter-spacing:-.005em}#name[data-b=outclip]{letter-spacing:-.06em;text-transform:lowercase}
+#name.in{opacity:1;transform:none;transition:transform .75s .18s cubic-bezier(.2,1.35,.4,1),opacity .2s .18s}
+
+#hits button{position:absolute;left:0;top:0;border:0;background:none;padding:0;border-radius:24px;transform-origin:0 0}
+#hits span{position:absolute;left:50%;top:100%;translate:-50% 10px;white-space:nowrap;font-weight:800;font-size:17px;line-height:1.4;color:#fff;background:#141845;padding:5px 14px;border-radius:99px;opacity:0;scale:.7;transition:opacity .15s,scale .25s cubic-bezier(.3,1.8,.5,1)}
+#hits button:is(:hover,:focus-visible) span{opacity:1;scale:1}.open #hits{display:none}
+#clock{position:absolute;border:0;background:none;border-radius:50%;width:min(26vh,30vw);height:min(13vh,18vw);left:calc(50% - min(13vh,15vw));top:calc(28% - var(--lift,0)*4.5vh)}.open #clock{display:none}
+
+#first{position:absolute;left:0;right:0;bottom:max(3.4vh,env(safe-area-inset-bottom));text-align:center;color:var(--on);padding:0 20px;display:grid;justify-items:center;pointer-events:none}#first button{pointer-events:auto}
+#first .lead{font-weight:600;font-size:18px}#first .what{font-weight:800;font-size:clamp(24px,2.4vw,40px);line-height:1.1;letter-spacing:-.02em;max-width:24em;text-wrap:balance;margin-top:2px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.b{min-height:50px;padding:0 24px;border-radius:14px;border:0;background:#fff;color:#141845;font-weight:700;box-shadow:0 5px 0 #0003;transition:transform .09s,box-shadow .09s;white-space:nowrap;font-feature-settings:'liga' 0,'calt' 0,'dlig' 0}
+.b.go{background:var(--go);color:var(--got);box-shadow:0 5px 0 color-mix(in srgb,var(--go) 62%,#000)}
+@media(hover:hover){.b:hover{transform:translateY(-2px);box-shadow:0 7px 0 #0003}.b.go:hover{box-shadow:0 7px 0 color-mix(in srgb,var(--go) 62%,#000)}}.b:active{transform:translateY(4px);box-shadow:0 1px 0 #0004}
+#wins{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));color:var(--on);font-weight:700;font-size:18px}.open #wins{display:none}
+
+#biz{position:absolute;left:4.2vw;width:min(40vw,560px);bottom:calc(max(22px,env(safe-area-inset-bottom)) + 92px);color:var(--ink)}
+#biz .state{font-weight:700;font-size:18px}
+#biz .what{font-weight:800;font-size:clamp(30px,min(3.5vw,6.6vh),58px);line-height:1.02;letter-spacing:-.03em;text-wrap:balance;margin-top:8px}#biz .why{font-size:19px;line-height:1.4;margin-top:14px;max-width:26em}
+#biz.in>*{animation:up .6s cubic-bezier(.2,1.2,.4,1) backwards .35s}#biz.in>.acts{animation-delay:.45s}#biz .job.swap{animation:up .5s cubic-bezier(.2,1.3,.4,1) backwards .1s}
+@keyframes up{from{opacity:0;transform:translateY(36px)}}
+#nav{position:absolute;left:4.2vw;bottom:max(22px,env(safe-area-inset-bottom));display:flex;gap:2px;background:#fff;color:#141845;border-radius:18px;padding:6px;box-shadow:0 5px 0 #0002;max-width:calc(100vw - 20px)}
+#nav button{border:0;background:none;min-height:44px;padding:0 17px;border-radius:13px;font-weight:700;font-size:16px;white-space:nowrap}#nav [aria-current]{background:var(--go);color:var(--got)}#nav svg{width:26px;height:26px;display:block}
+
+dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(520px,100vw);max-width:none;height:100%;max-height:none;border:0;padding:0;background:#fff;color:#171412;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+dialog[open]{animation:slide .42s cubic-bezier(.2,1,.3,1)}@keyframes slide{from{transform:translateX(100%)}}dialog::backdrop{background:#0a061860}
+.pad{padding:30px 32px 60px}dialog h2{font:var(--w,400) calc(46px*var(--k,1))/1 var(--f),sans-serif;color:var(--go);padding-right:50px}dialog[data-b=outclip] h2{text-transform:lowercase;letter-spacing:-.05em}dialog[data-b=fl-enterprise] h2{text-transform:uppercase}
+dialog h3{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:38px}.now{font-size:18px;margin-top:14px}
+.x,.i{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:50%;padding:0}.x{position:absolute;right:20px;top:20px;background:#f1edea}svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.x svg,.i svg{width:22px;height:22px}.i:hover{background:#f1edea}
+.now:empty::before{content:"Write what’s happening here";color:#6b635d}
+.links{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}.links a{color:inherit;font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px;text-decoration-thickness:2px}
+li{display:flex;align-items:flex-start;padding:5px 0}li .t{flex:1;padding:9px 6px;overflow-wrap:anywhere}li .tick{width:26px;height:26px;margin:9px 8px 0 0;border:2.5px solid;border-radius:9px;background:none;flex:none;padding:0;position:relative}li .tick::after{content:"";position:absolute;inset:-9px}li .tick:hover{background:var(--go)}
+.none{padding:8px 0;color:#5c544e}form{display:flex;gap:8px;margin-top:10px}input{flex:1;min-height:50px;border-radius:14px;border:0;background:#f1edea;padding:0 16px;font-size:17px}input::placeholder{color:#6b635d}.copy{margin-top:14px}.copy .b{background:#f1edea}
+.ed,li [contenteditable]{border-radius:6px;cursor:text}[contenteditable]:focus{outline:2px solid;outline-offset:3px}
+details{margin-top:34px}summary{font-weight:700;cursor:pointer;min-height:44px}
+#toast{position:fixed;inset:auto 24px 24px auto;margin:0;border:0;background:#141845;color:#fff;border-radius:16px;padding:8px 10px 8px 22px;font-weight:600;max-width:calc(100vw - 24px);width:max-content}#toast:popover-open{display:flex;align-items:center;gap:14px;min-height:58px}#toast button{border:0;background:#fff;color:#141845;border-radius:10px;min-height:42px;padding:0 16px;font-weight:700}
+
+@media(max-aspect-ratio:102/100){
+ #hello{white-space:pre;top:max(6vh,env(safe-area-inset-top))}#sun{top:calc(24% - var(--lift,0)*3.5vh)}#clock{top:calc(29% - var(--lift,0)*3.5vh)}.hill.far{width:210vw;height:150vw;top:51%;left:-95vw}.hill.near{width:260vw;height:260vw;top:58%;left:-60vw}
+ #first .what{font-size:clamp(25px,7vw,40px)}#wins{left:0;right:0;text-align:center;bottom:auto;top:max(14px,env(safe-area-inset-top));color:var(--ink)}
+ #name{left:0;right:0;text-align:center;top:max(5vh,env(safe-area-inset-top));font-size:calc(min(16vw,10vh)*var(--k,1));white-space:nowrap}#name[data-b=jack-solves]{transform-origin:50% 50%}
+ .flood::after{top:50%;left:-80vw;width:260vw;height:260vw}#biz{left:22px;right:22px;width:auto;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 84px)}#biz .acts{flex-wrap:nowrap;gap:8px}#biz .b{padding:0 14px;font-size:16px}#biz .what{font-size:clamp(27px,min(8vw,4.6vh),46px)}#biz .why{font-size:17px;margin-top:8px}
+ #nav{gap:0;left:50%;translate:-50%}#toast{inset:max(12px,env(safe-area-inset-top)) auto auto 50%;translate:-50%}#nav button{padding:0 10px;font-size:14.5px}#nav svg{width:24px}.b{padding:0 18px}
+ #hits span{opacity:1;scale:1;font-size:14px;padding:3px 10px;translate:-50% 4px}
+}
+@media(max-width:1250px) and (min-aspect-ratio:102/100){#biz{width:44vw}#biz .acts{flex-wrap:nowrap;gap:8px}#biz .b{padding:0 14px;font-size:16px}}
+@media(max-height:700px) and (min-aspect-ratio:102/100){#name{font-size:calc(min(10.6vw,14.5vh)*var(--k,1));top:5vh}#biz .what{font-size:clamp(24px,5.4vh,40px)}#biz .why{font-size:17px;margin-top:8px}}
+@media(max-height:680px) and (max-aspect-ratio:102/100){#biz .why{display:none}}
+@media(max-height:560px) and (min-aspect-ratio:102/100){#biz .why{display:none}#biz{bottom:84px}#first .lead{display:none}.b{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="sky" aria-hidden="true"><i id="stars"></i><i id="sun"></i><i class="hill far"></i><i class="hill near"></i></div>
+<h1 id="hello"></h1>
+<div id="floods" aria-hidden="true"></div>
+<p id="name" aria-hidden="true"></p>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div id="hits"></div>
+<button id="clock" type="button" aria-label="Change the time of day" title="Change the time of day"></button>
+<main>
+ <section id="first"><p class="lead"></p><p class="what"></p><div class="acts"><button class="b go" type="button" data-a="go">Let’s go</button><button class="b" type="button" data-a="other">Something else</button></div></section>
+ <section id="biz" hidden><h2 class="sr"></h2><p class="state"></p><div class="job"><p class="what"></p><p class="why"></p></div><div class="acts"></div></section>
+</main>
+<nav id="nav" aria-label="Businesses" hidden></nav>
+<p id="wins"></p>
+<dialog id="sheet"><div class="pad"><button class="x" type="button" data-a="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <h2></h2><p class="ed now" data-field="now" contenteditable="plaintext-only" role="textbox" aria-label="What is happening now"></p><p class="links"></p>
+ <h3>Things I want to change</h3><ul data-l="change"></ul><form data-kind="change"><input id="add-change" autocomplete="off" maxlength="400" placeholder="Add a change" aria-label="Add a change"><button class="b go" type="submit">Add</button></form><div class="copy"><button class="b" type="button" data-a="copy">Copy list for Claude</button></div>
+ <h3>Coming up</h3><ul data-l="step"></ul><form data-kind="step"><input id="add-step" autocomplete="off" maxlength="400" placeholder="Add a step" aria-label="Add a step"><button class="b go" type="submit">Add</button></form>
+ <details><summary></summary><ul data-l="done"></ul></details></div></dialog>
+<div id="toast" popover="manual" role="status"><span></span><button type="button">Undo</button></div>
+<script src="app.js"></script></body></html>
