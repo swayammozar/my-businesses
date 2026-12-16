@@ -39,7 +39,8 @@ class Crab{
   this.root=new THREE.Group();this.cv=canvas(1200,1200,()=>{});this.cx=this.cv.getContext('2d');this.t=tex(this.cv);this.t.generateMipmaps=false;this.t.minFilter=THREE.LinearFilter;
   const p=this.plane=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:this.t,transparent:true,toneMapped:false,depthWrite:false}));p.position.y=.3;this.root.add(p);this.imgs={};this.f=138;this.path=null;this.shown=-1}
  async load(){await get('a-crab.js');const s=window.A.crabStill;[this.s0,this.s138]=await Promise.all([pic(s[0]),pic(s[138])]);this.paint(138);
-  this.more=get('a-film.js').then(async()=>{const c=window.A.crab,k=Object.keys(c);for(let i=0;i<k.length;i+=8)await Promise.all(k.slice(i,i+8).map(async n=>{this.imgs[n]=await pic(c[n])}));window.A.crab=null;this.full=true}).catch(()=>{})}
+  // the film is the biggest file, so it waits until everything else is on screen
+  this.later=()=>get('a-film.js').then(async()=>{const c=window.A.crab,k=Object.keys(c);for(let i=0;i<k.length;i+=8)await Promise.all(k.slice(i,i+8).map(async n=>{this.imgs[n]=await pic(c[n])}));window.A.crab=null;this.full=true}).catch(()=>{})}
  paint(f){f=Math.round(f/2)*2;if(f===this.shown)return;const i=f<=0?this.s0:f>=138?this.s138:this.imgs[f];if(!i)return;this.shown=f;const x=this.cx;x.globalCompositeOperation='source-over';x.clearRect(0,0,1200,1200);x.drawImage(i,0,0,1200,1200);
   const g=x.createLinearGradient(0,1120,0,1200);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');x.globalCompositeOperation='destination-out';x.fillStyle=g;x.fillRect(0,1120,1200,80);
   for(const[a,b]of[[170,0],[1030,1200]]){const q=x.createLinearGradient(a,0,b,0);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,'#000');x.fillStyle=q;if(f<30||f>100)x.fillRect(min(a,b),0,170,1200)}this.t.needsUpdate=true}
@@ -154,7 +155,7 @@ export function startStage(cv,{onFrame,onReady}){
   const d=IDS.indexOf(o.id)-IDS.indexOf(view);return[(d<0?-1:1)*1.05,S.home[o.id][1],S.focus[o.id][2]*.7,0]};
  const place=o=>{const[x,y,s]=seat(o);o.x=x;o.y=y;o.s=s};
  const load=async(id,k)=>{const o=O[id];try{await o.load(scene);await R.compileAsync?.(scene,cam);place(o);o.live=true;o.wait=still?0:k*.13}catch(e){console.error(id,e)}};
- Promise.all(IDS.map(load)).then(()=>onReady?.());
+ Promise.all(IDS.map(load)).then(()=>{O['just-crabs'].later?.();onReady?.()});
  let last=performance.now(),time=0;
  const frame=now=>{requestAnimationFrame(frame);if(document.hidden){last=now;return}const dt=min(.05,(now-last)/1000);last=now;time+=dt;look.x=damp(look.x,aim.x,4,dt);look.y=damp(look.y,aim.y,4,dt);
   const rects={};

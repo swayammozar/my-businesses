@@ -112,4 +112,5 @@ const gotB=s=>{if(blank(s))return;biz=read(s);ready()},gotI=s=>{if(blank(s))retu
 const reload=async()=>{try{gotB(await db.collection('businesses').get());gotI(await db.collection('items').get())}catch(e){console.error(e)}};
 const fail=()=>{if(!biz||!items){loadFail=true;draw()}},slow=setTimeout(fail,10000);
 const OWN=document.documentElement.hasAttribute('data-own');   // the GitHub copy
+if(OWN)addEventListener('load',()=>navigator.serviceWorker?.register('sw.js').catch(()=>{}));
 (async()=>{if(OWN)try{db=await localDb()}catch(e){console.error(e);return fail()}else{if(!window.claude?.use)return fail();db=await claude.use('db')}if(!db)return fail();db.collection('meta').onSnapshot(gotM,()=>{});db.collection('businesses').onSnapshot(gotB,fail);db.collection('items').onSnapshot(gotI,fail)})();

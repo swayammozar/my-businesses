@@ -12,7 +12,8 @@ export async function localDb(){
   for(const[p,v]of Object.entries(s)){const j=JSON.stringify(v);if(d.seed[p]===j)continue;const[c,id]=p.split('/');d.data[c][id]={...d.data[c][id],...v};d.seed[p]=j;hit=true}
   for(const p of Object.keys(d.seed))if(!(p in s)){const[c,id]=p.split('/');delete d.data[c][id];delete d.seed[p];hit=true}
   if(hit)keep();return hit};
- try{await pull()}catch(e){if(!Object.keys(d.seed).length)throw e}
+ // what is already on the device shows at once; anything new slides in when it arrives
+ if(Object.keys(d.seed).length)pull().then(h=>h&&Object.keys(L).forEach(fire)).catch(()=>{});else await pull();
  navigator.storage?.persist?.();
  addEventListener('storage',e=>{if(e.key===KEY){d={...d,...load()};Object.keys(L).forEach(fire)}});
  addEventListener('visibilitychange',()=>{if(!document.hidden)pull().then(h=>h&&Object.keys(L).forEach(fire)).catch(()=>{})});
