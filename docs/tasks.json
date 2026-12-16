@@ -8,5 +8,6 @@
  "items/crabs-website": {"biz": "just-crabs", "kind": "step", "order": 2, "text": "Buy a domain and make the website", "why": "", "done": false},
  "items/crabs-boxes": {"biz": "just-crabs", "kind": "step", "order": 3, "text": "Get boxes for delivery", "why": "", "done": false},
  "items/crabs-stickers": {"biz": "just-crabs", "kind": "step", "order": 4, "text": "Make stickers", "why": "", "done": false},
+ "items/crabs-whatsapp-agent": {"biz": "just-crabs", "kind": "step", "order": 5, "text": "Make a WhatsApp agent that auto-replies (needs Claude API)", "why": "Reminder: you’ll probably need to get the Claude API for this.", "done": false},
  "items/outclip-rework": {"biz": "outclip", "kind": "step", "order": 1, "text": "Change how OutClip works", "why": "No more making clips ourselves. Whoever is first, second or third on the leaderboard keeps getting AI clips.", "done": false}
 }
