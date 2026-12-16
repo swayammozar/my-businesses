@@ -4,6 +4,11 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
 const NAMES={outclip:'OutClip','just-crabs':'Just Crabs','jack-solves':'Jack Solves','fl-enterprise':'FL Enterprise'};
+const OWN=root.hasAttribute('data-own');   // the GitHub copy
+// Files fetched before the keeper (sw.js) woke up are handed to it afterwards, so one visit is enough.
+const sw=OWN&&navigator.serviceWorker,held=sw?sw.register('sw.js').then(()=>sw.controller||new Promise(ok=>sw.addEventListener('controllerchange',ok,{once:true}))).catch(()=>{}):null;
+const keepAll=async()=>{if(!held)return;await held;try{for(const{name:u}of performance.getEntriesByType('resource'))if(/\/(a-[a-z]+|app)\.js|fonts\.(googleapis|gstatic)\.com/.test(u)&&!await caches.match(u,{ignoreVary:true}))await fetch(u,{cache:'force-cache'});
+ const r=await fetch('./');if(r.ok)await(await caches.open('board-light')).put(new URL('./',location).href,r)}catch(e){console.warn(e)}};
 let db=null,biz=null,items=null,meta={},open=null,pick=null,loadFail=false,stage=null;
 
 /* ---------- time of day: the sky, the light and the greeting follow the clock ---------- */
@@ -103,7 +108,7 @@ const hits=$('#hits');hits.innerHTML=IDS.map(i=>`<button type="button" data-go="
 $$('button',hits).forEach(b=>b.addEventListener('pointerenter',e=>e.pointerType==='mouse'&&stage?.hover(b.dataset.go)));
 // if the device can't do 3D, the same four buttons stand in a plain row
 const flat=()=>$$('button',hits).forEach((b,i)=>{b.hidden=false;b.style.cssText=`width:22vw;height:20vh;transform:translate(${4+i*23.5}vw,45vh)`;b.firstChild.style.cssText='opacity:1;scale:1;top:40%'});
-try{stage=startStage($('#cv'),{onFrame(r){rects=r;if(open)return;for(const b of hits.children){const q=r[b.dataset.go];if(!q)continue;b.hidden=false;b.style.width=q.w+'px';b.style.height=q.h+'px';b.style.transform=`translate(${q.x-q.w/2}px,${q.y-q.h}px)`}}})}catch(e){console.error(e);flat()}
+try{stage=startStage($('#cv'),{onReady:keepAll,onFrame(r){rects=r;if(open)return;for(const b of hits.children){const q=r[b.dataset.go];if(!q)continue;b.hidden=false;b.style.width=q.w+'px';b.style.height=q.h+'px';b.style.transform=`translate(${q.x-q.w/2}px,${q.y-q.h}px)`}}})}catch(e){console.error(e);flat()}
 setTime(t);setInterval(()=>{if(!peek){if(clockTime()!==t)setTime(clockTime());else hello()}},60000);
 draw();route();addEventListener('resize',hello);document.fonts?.ready.then(fit);document.fonts?.load('400 100px "Bagel Fat One"').then(fit).catch(()=>{});
 const read=s=>s.docs.map(d=>({...d.data(),id:d.id})),blank=s=>s.metadata?.fromCache&&!s.docs.length;
@@ -111,6 +116,4 @@ const ready=()=>{if(biz&&items){loadFail=false;clearTimeout(slow);draw()}};
 const gotB=s=>{if(blank(s))return;biz=read(s);ready()},gotI=s=>{if(blank(s))return;items=read(s);ready()},gotM=s=>{const m=read(s).find(x=>x.id==='me');if(m){meta=m;hello();if(biz&&items)draw()}};
 const reload=async()=>{try{gotB(await db.collection('businesses').get());gotI(await db.collection('items').get())}catch(e){console.error(e)}};
 const fail=()=>{if(!biz||!items){loadFail=true;draw()}},slow=setTimeout(fail,10000);
-const OWN=document.documentElement.hasAttribute('data-own');   // the GitHub copy
-if(OWN)addEventListener('load',()=>navigator.serviceWorker?.register('sw.js').catch(()=>{}));
 (async()=>{if(OWN)try{db=await localDb()}catch(e){console.error(e);return fail()}else{if(!window.claude?.use)return fail();db=await claude.use('db')}if(!db)return fail();db.collection('meta').onSnapshot(gotM,()=>{});db.collection('businesses').onSnapshot(gotB,fail);db.collection('items').onSnapshot(gotI,fail)})();

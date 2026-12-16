@@ -155,7 +155,7 @@ export function startStage(cv,{onFrame,onReady}){
   const d=IDS.indexOf(o.id)-IDS.indexOf(view);return[(d<0?-1:1)*1.05,S.home[o.id][1],S.focus[o.id][2]*.7,0]};
  const place=o=>{const[x,y,s]=seat(o);o.x=x;o.y=y;o.s=s};
  const load=async(id,k)=>{const o=O[id];try{await o.load(scene);await R.compileAsync?.(scene,cam);place(o);o.live=true;o.wait=still?0:k*.13}catch(e){console.error(id,e)}};
- Promise.all(IDS.map(load)).then(()=>{O['just-crabs'].later?.();onReady?.()});
+ Promise.all(IDS.map(load)).then(()=>{onReady?.();Promise.resolve(O['just-crabs'].later?.()).then(()=>onReady?.())});
  let last=performance.now(),time=0;
  const frame=now=>{requestAnimationFrame(frame);if(document.hidden){last=now;return}const dt=min(.05,(now-last)/1000);last=now;time+=dt;look.x=damp(look.x,aim.x,4,dt);look.y=damp(look.y,aim.y,4,dt);
   const rects={};
