@@ -1,23 +1,41 @@
-// The GitHub copy has no server, so ticks and edits are kept on the device.
-// tasks.json holds what Claude puts on the board: anything new or changed there arrives on the next open,
-// anything taken out of it goes away, and everything the person did themself is left alone.
-const KEY='my-businesses';
-export async function localDb(){
- const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
- let d={data:{businesses:{},items:{},meta:{}},seed:{},...load()};const L={};
- const keep=()=>localStorage.setItem(KEY,JSON.stringify(d));
- const snap=c=>({metadata:{},docs:Object.entries(d.data[c]||{}).map(([id,v])=>({id,data:()=>structuredClone(v)}))});
- const fire=c=>(L[c]||[]).forEach(f=>f(snap(c)));
- const pull=async()=>{const r=await fetch('tasks.json',{cache:'no-store'});if(!r.ok)throw Error('tasks '+r.status);const s=await r.json();let hit=false;
-  for(const[p,v]of Object.entries(s)){const j=JSON.stringify(v);if(d.seed[p]===j)continue;const[c,id]=p.split('/');d.data[c][id]={...d.data[c][id],...v};d.seed[p]=j;hit=true}
-  for(const p of Object.keys(d.seed))if(!(p in s)){const[c,id]=p.split('/');delete d.data[c][id];delete d.seed[p];hit=true}
-  if(hit)keep();return hit};
- // what is already on the device shows at once; anything new slides in when it arrives
- if(Object.keys(d.seed).length)pull().then(h=>h&&Object.keys(L).forEach(fire)).catch(()=>{});else await pull();
- navigator.storage?.persist?.();
- addEventListener('storage',e=>{if(e.key===KEY){d={...d,...load()};Object.keys(L).forEach(fire)}});
- addEventListener('visibilitychange',()=>{if(!document.hidden)pull().then(h=>h&&Object.keys(L).forEach(fire)).catch(()=>{})});
- const write=(c,fn)=>{const was=JSON.stringify(d);fn(d.data[c]);try{keep()}catch(e){d=JSON.parse(was);throw e}fire(c)};
+// The GitHub copy keeps its list on a small server on Vercel (see sync/), so laptop and phone always agree.
+// Every change is made on the device first, so the board never waits on the internet, and is queued until the
+// server has it. Offline changes are sent when the connection comes back. The server's copy wins for everything else.
+// The server needs the board code. It is never in this code: each device is given it once (pasted, or ?code= in a link).
+const API='https://my-businesses-sync.vercel.app/api/board',STORE='my-businesses-sync',OLD='my-businesses',CODE='my-businesses-code';
+const clone=o=>JSON.parse(JSON.stringify(o)),blank=()=>({businesses:{},items:{},meta:{}});
+const apply=(data,ops)=>{for(const o of ops){const[c,id]=o.path.split('/'),col=data[c]??={};if(o.op==='delete')delete col[id];else col[id]=o.op==='set'||!col[id]?{...o.data}:{...col[id],...o.data}}return data};
+export const boardCode={get:()=>localStorage.getItem(CODE),set:c=>localStorage.setItem(CODE,c.trim()),clear:()=>localStorage.removeItem(CODE)};
+{const u=new URL(location.href),c=u.searchParams.get('code');if(c){boardCode.set(c);u.searchParams.delete('code');history.replaceState(null,'',u)}}
+const call=async(method,body,code=boardCode.get())=>{const r=await fetch(API,{method,cache:'no-store',headers:{'x-board-key':code||'',...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+ if(!r.ok)throw Object.assign(Error('sync '+r.status),{status:r.status});return r.json()};
+export const tryCode=async c=>{try{await call('GET',null,c.trim());return true}catch(e){if(e.status===401)return false;throw e}};
+const needCode=()=>Object.assign(Error('board code needed'),{code:true});
+
+export async function localDb(onLocked){
+ if(!boardCode.get())throw needCode();
+ const load=()=>{try{return JSON.parse(localStorage.getItem(STORE))}catch{return null}};
+ let s=load()||{base:null,pending:[]};
+ // first time on this device: whatever was ticked or written here before the server existed joins the shared list
+ if(!s.base&&!s.moved){try{const o=JSON.parse(localStorage.getItem(OLD)||'null');if(o?.data){
+  for(const[c,col]of Object.entries(o.data))for(const[id,v]of Object.entries(col)){const p=c+'/'+id;if(o.seed?.[p]!==JSON.stringify(v))s.pending.push({op:'set',path:p,data:v})}
+  for(const p of Object.keys(o.seed||{})){const[c,id]=p.split('/');if(!o.data[c]?.[id])s.pending.push({op:'delete',path:p})}}}catch{}s.moved=true}
+ const L={},view=()=>apply(clone(s.base?.data||blank()),s.pending);let data=view();
+ const keep=()=>{try{localStorage.setItem(STORE,JSON.stringify(s))}catch{}};keep();
+ const snap=c=>({metadata:{},docs:Object.entries(data[c]||{}).map(([id,v])=>({id,data:()=>clone(v)}))});
+ const fire=()=>{data=view();for(const c of Object.keys(L))L[c].forEach(f=>f(snap(c)))};
+ const locked=e=>{if(e?.status!==401)return false;boardCode.clear();onLocked?.();return true};
+ let busy=false,timer;
+ const pull=async()=>{if(busy)return;try{const b=await call('GET');if(busy)return;if(!s.base||b.rev!==s.base.rev){s.base=b;keep();fire()}}catch(e){if(!locked(e))console.warn(e)}};
+ const push=async()=>{clearTimeout(timer);if(busy||!s.pending.length||!boardCode.get())return;busy=true;const n=s.pending.length;
+  try{s.base=await call('POST',{ops:s.pending.slice(0,n)});s.pending.splice(0,n);keep();fire()}
+  catch(e){if(locked(e));else if(e.status===400||e.status===413){s.pending.splice(0,n);keep();fire()}else timer=setTimeout(push,15000)}   // a change the server can never take is dropped, anything else waits
+  finally{busy=false;if(s.pending.length)timer=setTimeout(push,400)}};
+ if(s.base)pull().then(push);else{await pull();if(!s.base){if(!boardCode.get())throw needCode();if(!s.pending.length)throw Error('no connection')}push()}
+ const wake=()=>{if(!document.hidden){push();pull()}};
+ addEventListener('online',wake);addEventListener('visibilitychange',wake);addEventListener('focus',wake);setInterval(()=>{if(!document.hidden)pull()},45000);
+ addEventListener('storage',e=>{if(e.key===STORE){s=load()||s;fire()}});
+ const write=op=>{const[c,id]=op.path.split('/');if(op.op==='update'&&!data[c]?.[id])throw Error('gone');s.pending.push(op);keep();fire();timer=setTimeout(push,250)};
  return{collection:c=>({get:async()=>snap(c),onSnapshot(f){(L[c]??=[]).push(f);f(snap(c))}}),
-  doc:p=>{const[c,id]=p.split('/');return{set:async v=>write(c,o=>{o[id]=structuredClone(v)}),update:async v=>write(c,o=>{if(!o[id])throw Error('gone');Object.assign(o[id],structuredClone(v))}),delete:async()=>write(c,o=>{delete o[id]})}}};
+  doc:p=>({set:async v=>write({op:'set',path:p,data:clone(v)}),update:async v=>write({op:'update',path:p,data:clone(v)}),delete:async()=>write({op:'delete',path:p})})};
 }

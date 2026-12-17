@@ -6,7 +6,6 @@ const html=fs.readFileSync('src/index.html','utf8').replace('/*CSS*/',()=>fs.rea
 fs.writeFileSync('out/index.html',html);
 fs.mkdirSync('docs',{recursive:true});
 for(const f of fs.readdirSync('out'))if(f.endsWith('.js'))fs.copyFileSync('out/'+f,'docs/'+f);
-fs.copyFileSync('tasks.json','docs/tasks.json');
 const hash=b=>createHash('sha1').update(b).digest('hex').slice(0,10),heavy=fs.readdirSync('out').filter(f=>/^a-.*\.js$/.test(f)).sort();
 fs.writeFileSync('docs/sw.js',fs.readFileSync('src/sw.js','utf8').replace('/*HASH*/',hash(Buffer.concat(heavy.map(f=>fs.readFileSync('out/'+f))))));
 const head=`<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FFB41F">
