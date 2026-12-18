@@ -5,11 +5,16 @@
 const API='https://my-businesses-sync.vercel.app/api/board',STORE='my-businesses-sync',OLD='my-businesses',CODE='my-businesses-code';
 const clone=o=>JSON.parse(JSON.stringify(o)),blank=()=>({businesses:{},items:{},meta:{}});
 const apply=(data,ops)=>{for(const o of ops){const[c,id]=o.path.split('/'),col=data[c]??={};if(o.op==='delete')delete col[id];else col[id]=o.op==='set'||!col[id]?{...o.data}:{...col[id],...o.data}}return data};
-export const boardCode={get:()=>localStorage.getItem(CODE),set:c=>localStorage.setItem(CODE,c.trim()),clear:()=>localStorage.removeItem(CODE)};
+// a pasted code can bring line breaks, quotes or invisible characters along, and those make the request fail before it is sent
+export const cleanCode=t=>((t.match(/[?&]code=([\w-]+)/)||[])[1]||t.replace(/[^\w-]/g,''));
+export const boardCode={get:()=>localStorage.getItem(CODE),set:c=>localStorage.setItem(CODE,cleanCode(c)),clear:()=>localStorage.removeItem(CODE)};
 {const u=new URL(location.href),c=u.searchParams.get('code');if(c){boardCode.set(c);u.searchParams.delete('code');history.replaceState(null,'',u)}}
-const call=async(method,body,code=boardCode.get())=>{const r=await fetch(API,{method,cache:'no-store',headers:{'x-board-key':code||'',...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)});
- if(!r.ok)throw Object.assign(Error('sync '+r.status),{status:r.status});return r.json()};
-export const tryCode=async c=>{try{await call('GET',null,c.trim());return true}catch(e){if(e.status===401)return false;throw e}};
+// some mobile networks let a request hang forever, so each try has a time limit and is repeated (every change is safe to send twice)
+const reach=async(url,o,tries=4,ms=7000)=>{for(let i=1;;i++){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{...o,signal:c.signal});return{ok:r.ok,status:r.status,text:await r.text()}}catch(e){if(i>=tries)throw e;await new Promise(r=>setTimeout(r,400*i))}finally{clearTimeout(t)}}};
+export const online=()=>reach('icon-192.png?t='+Date.now(),{cache:'no-store'},1,6000).then(r=>r.ok,()=>false);
+const call=async(method,body,code=boardCode.get())=>{const r=await reach(API,{method,cache:'no-store',headers:{'x-board-key':code||'',...(body?{'content-type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+ if(!r.ok)throw Object.assign(Error('sync '+r.status),{status:r.status});return JSON.parse(r.text)};
+export const tryCode=async c=>{try{await call('GET',null,cleanCode(c));return true}catch(e){if(e.status===401)return false;throw e}};
 const needCode=()=>Object.assign(Error('board code needed'),{code:true});
 
 export async function localDb(onLocked){

@@ -1,5 +1,5 @@
 import {startStage,IDS} from './stage.js';
-import {localDb,tryCode,boardCode} from './local.js';
+import {localDb,tryCode,boardCode,cleanCode,online} from './local.js';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement,body=document.body;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const day=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
@@ -104,8 +104,8 @@ const A={
  async copy(){const s=`These are the changes I want for ${B(open).name}:\n\n${of(open,'change').map((i,k)=>`${k+1}. ${i.text}`).join('\n')}\n\nWork through them one by one and ask me if anything is unclear. As you finish each one, mark it done on my "My businesses" board.`;try{await navigator.clipboard.writeText(s);toast('Copied. Paste it into your chat.')}catch{toast('Copying is blocked here. Ask Claude to read the changes from your board.')}}};
 addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)return show(g.dataset.go||null);const a=e.target.closest('[data-a]');if(a)return A[a.dataset.a](a.dataset.id);if(e.target.id==='sheet')e.target.close()});
 addEventListener('submit',async e=>{e.preventDefault();
- if(e.target.id==='pair'){const v=$('#code').value.trim();if(!v)return $('#code').focus();const w=$('#first .what');put(w,'Checking…');
-  try{if(await tryCode(v)){boardCode.set(v);location.reload()}else put(w,'That code didn’t work. Check it and try again.')}catch{put(w,'Couldn’t reach your list. Check your connection.')}return}
+ if(e.target.id==='pair'){const v=cleanCode($('#code').value);if(!v)return $('#code').focus();const w=$('#first .what');put(w,'Checking…');
+  try{if(await tryCode(v)){boardCode.set(v);location.reload()}else put(w,'That code didn’t work. Check it and try again.')}catch(x){console.error(x);put(w,x.status?'Your list’s server had a problem ('+x.status+'). Try again in a minute.':await online()?'Your internet works, but this network is blocking your list. Switch between Wi‑Fi and mobile data, then try again.':'This device is offline. Check your connection.')}return}
  const f=e.target,inp=$('input',f),text=inp.value.trim(),kind=f.dataset.kind;if(!text)return inp.focus();inp.value='';create({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),biz:open,kind,text,order:ends(open,kind)[1]+1,done:false,created:new Date().toISOString()},()=>{if(!inp.value)inp.value=text});inp.focus()});
 addEventListener('keydown',e=>{const n=e.target;if(n.isContentEditable){if(e.key==='Enter'){e.preventDefault();n.blur()}if(e.key==='Escape'){e.preventDefault();n.textContent=row(n.dataset.path)?.[n.dataset.field]||'';n.blur()}return}
  if($('#sheet').open||n.matches?.('input'))return;const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k&&open)show(IDS[(IDS.indexOf(open)+k+4)%4]);if(e.key==='Escape'&&open)show(null)});
